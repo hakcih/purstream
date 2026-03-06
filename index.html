@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>PurStream — Statut</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050810;
+      --surface: #0b0f1e;
+      --border: rgba(255,255,255,0.06);
+      --accent: #4f8fff;
+      --accent2: #ff4f8f;
+      --green: #00e5a0;
+      --warn: #ffb347;
+      --text: #e8eeff;
+      --muted: rgba(232,238,255,0.5);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── AMBIENT BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,143,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(255,79,143,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,229,160,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 40px 28px 60px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 36px;
+      animation: fadeUp .6s ease both;
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+
+    .logo-mark {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px;
+      color: #fff; letter-spacing: 1px;
+      box-shadow: 0 0 30px rgba(79,143,255,0.35);
+    }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff 40%, rgba(255,255,255,0.5));
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-url {
+      font-size: 13px; color: var(--accent); margin-top: 2px; font-weight: 500;
+    }
+
+    .header-meta {
+      font-size: 13px; color: var(--muted); text-align: right; line-height: 1.7;
+    }
+    .header-meta strong { color: var(--text); }
+
+    /* ── LIVE INDICATOR ── */
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.2);
+      padding: 6px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; color: var(--green);
+      animation: fadeUp .6s .1s ease both;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+    /* ── FAI PANEL ── */
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 16px;
+    }
+
+    .fai-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .fai-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: background .2s, border-color .2s;
+    }
+    .fai-row:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.1);
+    }
+
+    .fai-left { display: flex; align-items: center; gap: 12px; }
+
+    .status-pill {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .ok  { background: var(--green); box-shadow: 0 0 8px rgba(0,229,160,0.6); }
+    .good{ background: var(--accent); box-shadow: 0 0 8px rgba(79,143,255,0.5); }
+    .warn{ background: var(--warn);  box-shadow: 0 0 8px rgba(255,179,71,0.5); }
+
+    .fai-name { font-size: 14px; font-weight: 600; }
+    .fai-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .fai-right { text-align: right; }
+    .fai-ms { font-size: 15px; font-weight: 700; }
+    .fai-avail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── ACTIONS ── */
+    .actions { display: flex; gap: 12px; margin-top: 22px; }
+
+    .btn-primary {
+      padding: 12px 26px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 20px rgba(79,143,255,0.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(79,143,255,0.5); }
+
+    .btn-ghost {
+      padding: 12px 20px; border-radius: 12px; cursor: pointer;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); }
+
+    /* ── SERVER PANEL ── */
+    .server-list { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+
+    .server-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .server-info .s-name { font-size: 14px; font-weight: 600; }
+    .server-info .s-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .bar-wrap {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .bar-pct { font-size: 13px; font-weight: 700; color: var(--green); min-width: 34px; text-align: right; }
+    .bar-track {
+      width: 90px; height: 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.05); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width .8s cubic-bezier(.2,.9,.3,1);
+    }
+
+    .chip {
+      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: rgba(0,229,160,0.1); color: var(--green);
+      border: 1px solid rgba(0,229,160,0.2);
+    }
+    .chip.blue {
+      background: rgba(79,143,255,0.1); color: var(--accent);
+      border-color: rgba(79,143,255,0.2);
+    }
+
+    .server-desc {
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); line-height: 1.7;
+    }
+
+    /* ── DIVIDER ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+    /* ── FOOTER ── */
+    footer {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; margin-top: 24px;
+      font-size: 12px; color: var(--muted);
+      animation: fadeUp .6s .35s ease both;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo-mark">PS</div>
+      <div>
+        <div class="brand-name">PurStream</div>
+        <div class="brand-url">purstream.co · Connexion sécurisée · mars 2026</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="live-badge"><div class="live-dot"></div> Tous les services opérationnels</div>
+      <div class="header-meta">Dernière vérification : <strong>Il y a 2 min</strong></div>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- FAI -->
+    <div class="card">
+      <div class="panel-title">Accessibilité par FAI</div>
+      <div class="fai-list">
+        <div class="fai-row">
+          <div class="fai-left">
+            <div class="status-pill ok"></div>
+            <div>
+              <div class="fai-name">Orange</div>
+              <div class="fai-desc">Fibre · ADSL · Mobile</div>
+            </div>
+          </div>
+          <div class="fai-right">
+            <div class="fai-ms" style="color:var(--green)">28 ms</div>
+            <div class="fai-avail">99.8% disponible</div>
+          </div>
+        </div>
+        <div class="fai-row">
+          <div class="fai-left">
+            <div class="status-pill good"></div>
+            <div>
+              <div class="fai-name">Free</div>
+              <div class="fai-desc">Fibre · ADSL · Mobile</div>
+            </div>
+          </div>
+          <div class="fai-right">
+            <div class="fai-ms" style="color:var(--accent)">45 ms</div>
+            <div class="fai-avail">97.5% disponible</div>
+          </div>
+        </div>
+        <div class="fai-row">
+          <div class="fai-left">
+            <div class="status-pill ok"></div>
+            <div>
+              <div class="fai-name">SFR</div>
+              <div class="fai-desc">Fibre · ADSL · Mobile</div>
+            </div>
+          </div>
+          <div class="fai-right">
+            <div class="fai-ms" style="color:var(--green)">36 ms</div>
+            <div class="fai-avail">98.9% disponible</div>
+          </div>
+        </div>
+        <div class="fai-row">
+          <div class="fai-left">
+            <div class="status-pill ok"></div>
+            <div>
+              <div class="fai-name">Bouygues</div>
+              <div class="fai-desc">Fibre · ADSL · Mobile</div>
+            </div>
+          </div>
+          <div class="fai-right">
+            <div class="fai-ms" style="color:var(--green)">32 ms</div>
+            <div class="fai-avail">99.1% disponible</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="openBtn">Accéder au site →</button>
+        <button class="btn-ghost" id="refreshBtn">Actualiser</button>
+      </div>
+    </div>
+
+    <!-- SERVERS -->
+    <div class="card">
+      <div class="panel-title">Statut des serveurs</div>
+      <div class="server-list">
+        <div class="server-row">
+          <div class="server-info">
+            <div class="s-name">Serveur Principal</div>
+            <div class="s-desc">Streaming 4K · Films · Séries</div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-pct">99%</div>
+            <div class="bar-track"><div class="bar-fill" style="width:99%"></div></div>
+          </div>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <div class="s-name">Base de données</div>
+            <div class="s-desc">Catalogue & Indexation</div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-pct">97%</div>
+            <div class="bar-track"><div class="bar-fill" style="width:97%"></div></div>
+          </div>
+        </div>
+        <hr>
+        <div class="server-row">
+          <div class="server-info">
+            <div class="s-name">Nouveautés</div>
+            <div class="s-desc">Mise à jour catalogue</div>
+          </div>
+          <div class="chip blue">Il y a 2h</div>
+        </div>
+        <div class="server-row">
+          <div class="server-info">
+            <div class="s-name">Sécurité</div>
+            <div class="s-desc">SSL/TLS v1.3</div>
+          </div>
+          <div class="chip">Valide</div>
+        </div>
+      </div>
+      <div class="server-desc">
+        PurStream — Films, séries, anime et bien plus, gratuitement, en streaming fluide et sans interruption.
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <footer>
+    <div style="display:flex;gap:20px">
+      <a href="#">Accueil</a>
+      <a href="#">Statut FAI</a>
+      <a href="#">Serveurs</a>
+      <a href="#">Contact</a>
+    </div>
+    <div style="text-align:right">
+      <div>contact.purstream@gmail.com</div>
+      <div>© 2026 PurStream — Tous droits réservés</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('openBtn').addEventListener('click', () => {
+    window.open('page1.html', '_blank');
+  });
+  document.getElementById('refreshBtn').addEventListener('click', function() {
+    this.textContent = 'Actualisation…';
+    this.disabled = true;
+    setTimeout(() => { this.textContent = 'Actualiser'; this.disabled = false; }, 900);
+  });
+</script>
+</body>
+</html>

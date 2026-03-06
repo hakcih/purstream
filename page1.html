@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Purstream Galerie</title>
+<style>
+  :root{
+    --bg:#071025;
+    --card:#0b1220;
+    --accent:#ff5a5f;
+    --muted:#9aa6b2;
+    --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#071025 0%, #0f1724 100%);
+    color:#e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .wrap{ padding:28px; min-height:100vh; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .topbar h1{ margin:0; font-size:20px; color:#fff; }
+  .topbar .hint{ color:var(--muted); font-size:13px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    overflow:hidden;
+    position:relative;
+    min-height:160px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform .25s ease, box-shadow .25s ease;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 20px 50px rgba(2,6,23,0.8); cursor:pointer; }
+
+  .media{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .label{
+    position:absolute;
+    left:12px;
+    bottom:10px;
+    background:var(--glass);
+    color:var(--muted);
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:13px;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  /* Locked overlay */
+  .locked-overlay{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.75));
+    color:var(--muted);
+    font-weight:700;
+    font-size:18px;
+    gap:10px;
+    flex-direction:column;
+    pointer-events:none;
+  }
+  .lock-badge{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+    transform:translateY(0);
+    animation: float 2.6s ease-in-out infinite;
+  }
+  .lock-icon{ font-size:22px; display:inline-block; transform-origin:center; animation: lock-bounce 1.6s ease-in-out infinite; }
+  @keyframes lock-bounce{ 0%{ transform:rotate(0deg) scale(1); } 50%{ transform:rotate(-8deg) scale(1.06); } 100%{ transform:rotate(0deg) scale(1); } }
+  @keyframes float{ 0%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } 100%{ transform:translateY(0); } }
+
+  /* Play overlay for videos */
+  .play-overlay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .play-circle{
+    width:64px; height:64px; border-radius:50%; background:rgba(0,0,0,0.45);
+    display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,0.06);
+    color:#fff; font-size:22px; box-shadow:0 8px 30px rgba(0,0,0,0.6); transition:transform .18s ease; animation: pulse 2s infinite;
+  }
+  @keyframes pulse{ 0%{ transform:scale(1); opacity:1; } 70%{ transform:scale(1.08); opacity:0.85; } 100%{ transform:scale(1); opacity:1; } }
+
+  /* Modal */
+  .modal{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.85));
+    z-index:9999; padding:24px;
+  }
+  .modal.open{ display:flex; }
+  .modal-inner{
+    max-width:1100px; width:100%; max-height:90vh; border-radius:12px; overflow:hidden; position:relative;
+    background:linear-gradient(180deg, rgba(10,14,22,0.9), rgba(6,10,16,0.9));
+    box-shadow:0 30px 80px rgba(2,6,23,0.9);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-media{
+    width:100%; height:100%; object-fit:contain; display:block; background:#000;
+  }
+  .modal-controls{
+    position:absolute; right:12px; top:12px; display:flex; gap:8px; align-items:center;
+  }
+  .btn{
+    background:rgba(255,255,255,0.04); color:#fff; border:1px solid rgba(255,255,255,0.04);
+    padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:700;
+  }
+  .btn:active{ transform:translateY(1px); }
+
+  .caption{
+    position:absolute; left:12px; bottom:12px; color:var(--muted); font-size:13px; background:var(--glass); padding:6px 10px; border-radius:8px;
+  }
+
+  @media (max-width:720px){
+    .modal-inner{ max-width:95%; max-height:85vh; }
+    .play-circle{ width:48px; height:48px; font-size:18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Purstream Galerie</h1>
+      <div class="hint">3 photos et 2 vidéos accessibles — autres cases verrouillées</div>
+    </div>
+
+    <div class="grid" id="grid">
+      <!-- Photo 1 (déverrouillée) -->
+      <div class="card" data-locked="false" data-type="image" tabindex="0" aria-label="Photo 1">
+        <img class="media" src="IMG_0097.jpeg" alt="Photo 1">
+        <div class="label">Photo 1</div>
+      </div>
+
+      <!-- Photo 2 (déverrouillée) -->
+      <div class="card" data-locked="false" data-type="image" tabindex="0" aria-label="Photo 2">
+        <img class="media" src="IMG_0300.png" alt="Photo 2">
+        <div class="label">Photo 2</div>
+      </div>
+
+      <!-- Photo 3 (déverrouillée) -->
+      <div class="card" data-locked="false" data-type="image" tabindex="0" aria-label="Photo 3">
+        <img class="media" src="IMG_0301.png" alt="Photo 3">
+        <div class="label">Photo 3</div>
+      </div>
+
+      <!-- Vidéo 1 (déverrouillée) -->
+      <div class="card" data-locked="false" data-type="video" tabindex="0" aria-label="Live 1">
+        <video class="media" src="mustache.MP4" muted playsinline preload="metadata"></video>
+        <div class="play-overlay"><div class="play-circle">▶</div></div>
+        <div class="label">Live 1</div>
+      </div>
+
+      <!-- Vidéo 2 (déverrouillée) -->
+      <div class="card" data-locked="false" data-type="video" tabindex="0" aria-label="Live 2">
+        <video class="media" src="moustache1.mp4" muted playsinline preload="metadata"></video>
+        <div class="play-overlay"><div class="play-circle">▶</div></div>
+        <div class="label">Live 2</div>
+      </div>
+
+      <!-- Verrouillé 1 -->
+      <div class="card" data-locked="true" aria-hidden="true">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="120" height="80" rx="10" fill="#071025"/>
+          </svg>
+        </div>
+        <div class="locked-overlay">
+          <div class="lock-badge"><span class="lock-icon">🔒</span><span>Verrouillé</span></div>
+          <div style="font-size:13px;color:var(--muted)">Contenu restreint</div>
+        </div>
+      </div>
+
+      <!-- Verrouillé 2 -->
+      <div class="card" data-locked="true" aria-hidden="true">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="120" height="80" rx="10" fill="#071025"/>
+          </svg>
+        </div>
+        <div class="locked-overlay">
+          <div class="lock-badge"><span class="lock-icon">🔒</span><span>Verrouillé</span></div>
+          <div style="font-size:13px;color:var(--muted)">Accès limité</div>
+        </div>
+      </div>
+
+      <!-- Verrouillé 3 -->
+      <div class="card" data-locked="true" aria-hidden="true">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="120" height="80" rx="10" fill="#071025"/>
+          </svg>
+        </div>
+        <div class="locked-overlay">
+          <div class="lock-badge"><span class="lock-icon">🔒</span><span>Verrouillé</span></div>
+          <div style="font-size:13px;color:var(--muted)">Débloquer bientôt</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal pour agrandir média -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true" aria-modal="true">
+    <div class="modal-inner" role="document">
+      <div class="modal-controls">
+        <button id="muteBtn" class="btn" title="Couper / activer le son">🔈</button>
+        <button id="closeBtn" class="btn" title="Fermer">✕</button>
+      </div>
+      <!-- zone où on injecte l'image ou la vidéo -->
+      <div id="mediaContainer" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+        <!-- contenu injecté dynamiquement -->
+      </div>
+      <div id="caption" class="caption" aria-hidden="true"></div>
+    </div>
+  </div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const mediaContainer = document.getElementById('mediaContainer');
+  const closeBtn = document.getElementById('closeBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const caption = document.getElementById('caption');
+
+  // Ouvre modal avec le média passé
+  function openModal(type, src, label){
+    // vider container
+    mediaContainer.innerHTML = '';
+    caption.textContent = label || '';
+    caption.style.display = label ? 'block' : 'none';
+
+    if(type === 'image'){
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = label || 'Image';
+      img.className = 'modal-media';
+      img.loading = 'eager';
+      mediaContainer.appendChild(img);
+      // images n'ont pas de son, masquer bouton son
+      muteBtn.style.display = 'none';
+    } else if(type === 'video'){
+      const video = document.createElement('video');
+      video.src = src;
+      video.className = 'modal-media';
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = false;
+      video.preload = 'auto';
+      mediaContainer.appendChild(video);
+      muteBtn.style.display = 'inline-block';
+      // toggle mute button icon selon état
+      muteBtn.textContent = video.muted ? '🔈' : '🔊';
+      // ensure keyboard focus on video for space/enter controls
+      setTimeout(()=> video.focus?.(), 100);
+    }
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    // trap focus simple: focus close button
+    closeBtn.focus();
+  }
+
+  function closeModal(){
+    // stop any video
+    const vid = mediaContainer.querySelector('video');
+    if(vid){
+      vid.pause();
+      vid.currentTime = 0;
+      vid.src = '';
+    }
+    mediaContainer.innerHTML = '';
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  // click sur les cartes
+  document.querySelectorAll('.card').forEach(card => {
+    const locked = card.dataset.locked === 'true';
+    const type = card.dataset.type || 'locked';
+
+    if (locked) {
+      card.addEventListener('click', (e) => { e.stopPropagation(); });
+      return;
+    }
+
+    if (type === 'image') {
+      card.addEventListener('click', () => {
+        const img = card.querySelector('img');
+        if (img && img.src) openModal('image', img.src, card.querySelector('.label')?.textContent || '');
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const img = card.querySelector('img');
+          if (img && img.src) openModal('image', img.src, card.querySelector('.label')?.textContent || '');
+        }
+      });
+    }
+
+    if (type === 'video') {
+      const v = card.querySelector('video');
+      if (!v) return;
+      // hover preview in grid
+      card.addEventListener('mouseenter', () => {
+        v.currentTime = 0;
+        v.muted = true;
+        v.play().catch(()=>{});
+      });
+      card.addEventListener('mouseleave', () => {
+        v.pause();
+        v.currentTime = 0;
+      });
+      // click opens modal with same source
+      card.addEventListener('click', () => {
+        openModal('video', v.currentSrc || v.src, card.querySelector('.label')?.textContent || '');
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') openModal('video', v.currentSrc || v.src, card.querySelector('.label')?.textContent || '');
+      });
+    }
+  });
+
+  // fermer modal
+  closeBtn.addEventListener('click', closeModal);
+
+  // fermer en cliquant hors du contenu
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // touche Échap ferme modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  // bouton mute toggle pour la vidéo dans le modal
+  muteBtn.addEventListener('click', () => {
+    const vid = mediaContainer.querySelector('video');
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    muteBtn.textContent = vid.muted ? '🔈' : '🔊';
+  });
+
+  // quand modal s'ouvre, empêcher le scroll du body
+  const observer = new MutationObserver(() => {
+    if (modal.classList.contains('open')) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = '';
+  });
+  observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+  // s'assurer que les vidéos en grille s'arrêtent si on change d'onglet
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      document.querySelectorAll('.card video').forEach(v => { v.pause(); v.currentTime = 0; });
+    }
+  });
+</script>
+</body>
+</html>
